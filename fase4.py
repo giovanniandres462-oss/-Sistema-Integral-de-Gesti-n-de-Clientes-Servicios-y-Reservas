@@ -1,7 +1,6 @@
 #sistema integral de gestion de clientes, servicios y reservas 
 #Software FJ
-# sin uso de bases de datos,reservas de
-salas, alquiler de equipos y asesorías especializadas
+# sin uso de bases de datos,reservas de salas, alquiler de equipos y asesorías especializadas
 
 #se crean librerias con ABC abstractmethod para crear clases abstractas, datetime para poner hora y fecha en el log , re expresiones regulares
 from abc import ABC, abstractmethod 
@@ -9,9 +8,10 @@ from datetime import datetime
 import re
 
 #clases derivadas 
-class logger :
-  ARCHIVO = "errores_y_eventos.log"
-  staticmethod
+class Logger:
+    ARCHIVO = "errores_y_eventos.log"
+
+    @staticmethod
     def registrar(mensaje, nivel="INFORMCION"):
         linea = f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] [{nivel}] {mensaje}\n"
         try:
@@ -20,9 +20,9 @@ class logger :
         except OSError as e:
             print(f"No se pudo escribir log: {e}")
         finally:
-            
             print(linea.strip())
-#Excepciones personalizados 
+
+#Excepciones personalizados los errores por nombre
 class ErrorsistemaFJ(Exception):
     pass
 
@@ -39,22 +39,22 @@ class OperacionNoPermitidaError(ErrorsistemaFJ):
     pass
 class CalculoIncosistenteError(ErrorsistemaFJ):
     pass
-#clases abstractas 
 
+#clases abstractas 
 class Entidad(ABC):
     def __init__(self, identidad: int):
         if not isinstance(identidad, int) or identidad <= 0:
             raise datosInvalidosError(f"ID invalido: {identidad}")
-        self._identidad
+        self._id = identidad
         self._fecha_creacion = datetime.now()
 
-    property
+    @property
     def id(self):
-        return self.__id
-    abstractmethod
+        return self._id
+    @abstractmethod
     def describir(self):
         pass
-    abstractmethod
+    @abstractmethod
     def validar(self):
         pass
     def __str__(self):
@@ -62,7 +62,7 @@ class Entidad(ABC):
 
 #clase de cliente
 class Cliente(Entidad):
-    def __int__(self, id_cliente, nombre, correo, telefono, documento):
+    def __init__(self, id_cliente, nombre, correo, telefono, documento):
         super().__init__(id_cliente)
         self.nombre = nombre
         self.correo = correo
@@ -70,43 +70,43 @@ class Cliente(Entidad):
         self.documento = documento
         self.validar()
 
-    property
+    @property
     def nombre(self):
         return self._nombre
 
-    nombre.setter
-    def nombre(self,valor):
-        if not valor or len(str(valor).strip())< 3:
+    @nombre.setter
+    def nombre(self, valor):
+        if not valor or len(str(valor).strip()) < 3:
             raise datosInvalidosError("El nombre debe tener minimo 3 caracteres")
-        self._nombre = str(valor).strip().tittle()
+        self._nombre = str(valor).strip().title()
 
-    property
+    @property
     def correo(self):
-        return self.correo
+        return self._correo
 
-    correo.setter
+    @correo.setter
     def correo(self, valor):
-        if not valor or  "@" not in str(valor) or "." not in str(valor):
-            raise datosInvalidosError("Correo invalido:" +str(valor))
+        if not valor or "@" not in str(valor) or "." not in str(valor):
+            raise datosInvalidosError("Correo invalido:" + str(valor))
         self._correo = str(valor).strip().lower()
 
-    property
+    @property
     def telefono(self):
         return self._telefono
 
-    telefono.setter
+    @telefono.setter
     def telefono(self, valor):
-        if not re.match(r"^/d{10,10}$", str(valor)):
+        if not re.match(r"^\d{10,10}$", str(valor)):
             raise datosInvalidosError("telefono debe tener de 10 digitos ")
         self._telefono = str(valor)
 
-    property
-    def docuemnto(self):
+    @property
+    def documento(self):
         return self._documento
 
-    docuemnto.setter
+    @documento.setter
     def documento(self, valor):
-        if not re.match(r"^/d{8,12}$", str(valor)):
+        if not re.match(r"^\d{8,12}$", str(valor)):
             raise datosInvalidosError("Documentos debe tener de 8 a 12 digitos")
         self._documento = str(valor)
 
@@ -114,9 +114,9 @@ class Cliente(Entidad):
         return True
 
     def describir(self):
-        return"Cliente #"
-   # clase abstracta servicio
-    
+        return "Cliente #" + str(self.id) + " | " + self.nombre + " | CC " + self.documento + " | " + self.correo + " | Tel " + self.telefono
+
+# clase abstracta servicio
 class Servicio(Entidad):
     def __init__(self, id_servicio, nombre, precio_base, disponible=True):
         super().__init__(id_servicio)
@@ -128,28 +128,28 @@ class Servicio(Entidad):
         self._precio_base = float(precio_base)
         self._disponible = bool(disponible)
 
-    property
+    @property
     def nombre(self):
         return self._nombre
 
-    property
+    @property
     def precio_base(self):
         return self._precio_base
 
-    property
+    @property
     def disponible(self):
         return self._disponible
 
-    disponible.setter
+    @disponible.setter
     def disponible(self, valor):
         self._disponible = bool(valor)
 
-    abstractmethod
-    def calcular_costo(self, args, kwargs):
+    @abstractmethod
+    def calcular_costo(self, *args, **kwargs):
         pass
 
-    abstractmethod
-    def validar_parametros(self,args,kwargs):
+    @abstractmethod
+    def validar_parametros(self, *args, **kwargs):
         pass
     def validar(self):
         return self._precio_base >= 0 and bool(self._nombre)
@@ -158,5 +158,6 @@ class Servicio(Entidad):
             estado = "Disponible"
         else:
             estado = "No disponible"
-        return "servicio #"
+        return "Servicio #" + str(self.id) + " | " + self._nombre + " | Base $" + format(self._precio_base, ",.0f") + " | " + estado
+
 
