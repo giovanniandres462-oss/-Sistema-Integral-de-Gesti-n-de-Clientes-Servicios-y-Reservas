@@ -416,9 +416,21 @@ def main():
 
     #cliente invalido correo invalido
     try:
-        sistema.agregar_cliente(id_cliente=2, nombre="Cristian", correo="cristiangmail.com", telefono="3204098600", documento="1009996667")
+        sistema.agregar_cliente(id_cliente=2, nombre="Anyelin xiomara laguado delgado", correo="anyelingmail.com", telefono="3204098600", documento="1009996667")
     except ErrorsistemaFJ as e:
         print("N2 fallo de datos " + str(e))
+
+    #cliente valido
+    try:
+         sistema.agregar_cliente(id_cliente=3, nombre="Maria angelica cardenas gomez", correo="angelica@gmail.com", telefono="3009876543", documento="1000044487")
+    except ErrorsistemaFJ as e:
+        print("N3 fallo de datos"+str(e))
+
+    #crear cliente invalido numero incorrecto
+    try:
+         sistema.agregar_cliente(id_cliente=4, nombre="Abby sthefany gelves castañeda", correo="abby@gamil.com",telefono="300834", documento="1007768591")
+    except ErrorsistemaFJ as e:
+        print("N4 fallo de datos "+str(e))
     #crear servicios correctos
     try:
         sistema.agregar_servicio(reservaSala(10, capacidad=20, precio_hora=50000))
@@ -431,25 +443,25 @@ def main():
     try:
         sistema.agregar_servicio(reservaSala(101, capacidad=15, precio_hora=-50000))
     except ErrorsistemaFJ as e:
-        print("N4 precio_hora negativo")
+        print("N5 precio_hora negativo")
 
     #Reserva de sala correcta
     try:
         r1 = sistema.crear_reserva(150, cliente_id=1, servicio_id=10, duracion=2, horas=2, descuento=0.7)
         r1.confirmar()
-        print("N4 OK:" + r1.describir())
+        print("N5.1 OK:" + r1.describir())
     except ErrorsistemaFJ as e:
-        print("N5 fallo:" + str(e))
+        print("N6 fallo:" + str(e))
     # Reserva incorrecta exceso de personas
     try:
-        r2 = sistema.crear_reserva(151, cliente_id=1, servicio_id=10, duracion=4, horas=4, personas=30)
+        r2 = sistema.crear_reserva(151, cliente_id=2, servicio_id=10, duracion=4, horas=4, personas=30)
         r2.confirmar()
     except ErrorsistemaFJ as e:
-        print("N6 exceso capacidad de personas " + str(e))
+        print("N7 exceso capacidad de personas " + str(e))
 
     # Reserva de equipo y cancelacion
     try:
-        r3 = sistema.crear_reserva(152, cliente_id=1, servicio_id=11, duracion=4, dias=4, cantidad=2)
+        r3 = sistema.crear_reserva(152, cliente_id=3, servicio_id=11, duracion=4, dias=4, cantidad=2)
         r3.confirmar()
         print("N7.1 ok:" + r3.describir())
         r3.cancelar()
@@ -466,7 +478,7 @@ def main():
                 serv = s
                 break
         serv.disponible = False
-        r4 = sistema.crear_reserva(153, cliente_id=1, servicio_id=12, duracion=4, horas=4, nivel="avanzado")
+        r4 = sistema.crear_reserva(153, cliente_id=4, servicio_id=12, duracion=4, horas=4, nivel="avanzado")
         r4.confirmar()
     except ErrorsistemaFJ as e:
         print("N8.1 fallo (no disponible):" + str(e))
