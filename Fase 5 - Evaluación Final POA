@@ -1,1 +1,74 @@
+# Problema 2: Un restaurante gestiona su menú mediante una matriz con el siguiente formato:
+#[Nombre del producto, Categoría, Precio base]
+#Se requiere implementar una funcionalidad que aplique una promoción a ciertos productos del menú.
+#Requisitos de desarrollo
+#•	Matriz:
+#Crear una matriz con al menos 6 productos, pertenecientes a diferentes categorías.
+#•	Módulos:
+#Implementar una función que calcule el precio final de un producto.
+#•	Lógica de negocio:
+#o	Aplicar un 15 % de descuento a los productos que:
+#	Pertenezcan a una categoría objetivo previamente definida, y
+#	Tengan	un	precio	base	mayor	a	un	umbral establecido.
+#o	Mantener el precio base si no se cumplen las condiciones
+#Salida:
+#Mostrar el nombre del producto, su precio base y el precio final luego de aplicar la promoción (si corresponde).
 
+#Crear la matriz con los productos del restaurante 
+menu = [
+    ["Bandeja Paisa", "plato especial", 38000],
+    ["Sancocho de Gallina", "plato especial", 35000],
+    ["Churrasco", "plato especial", 34000],
+    ["pechuga asada", "plato especial", 29000],
+    ["ensalada a la cesar", "entrada", 18000],
+    ["Jugo de Naranja", "bebida", 8000],
+    ["Limonada", "bebida", 9000],
+    ["Quesillo", "postre", 16000],
+    ["Torta de Chocolate", "postre", 32000],
+]
+
+# Definir la categoría objetivo y el umbral de precio para la promoción
+# Entrada: Categoría objetivo y valor del umbral
+# Resultado: Parámetros de la promoción definidos
+CATEGORIA_OBJETIVO = "plato especial"
+UMBRAL_PRECIO = 30000
+DESCUENTO = 0.15  # 15%
+
+# Calcular el precio final de cada producto
+# Entrada: Cada fila de la matriz [nombre, categoria, precio base]
+# Resultado: Precio final calculado para cada producto
+def calcular_precio_final(producto):
+    nombre = producto[0]
+    categoria = producto[1]
+    precio_base = producto[2]
+
+    # R4 - Comparar la categoría y el precio base con la promoción
+    # Entrada: Categoría = "plato especial", precio base > 30000
+    # Resultado: Producto con descuento o sin descuento identificado
+    if categoria == CATEGORIA_OBJETIVO and precio_base > UMBRAL_PRECIO:
+
+        # R5 - Aplicar el 15% de descuento si cumple las dos condiciones
+        # Entrada: Precio base que cumpla las condiciones
+        # Resultado: Precio final con descuento aplicado en precio base * 0.85
+        precio_final = precio_base * (1 - DESCUENTO)  # Precio base * 0.85
+    else:
+        precio_final = precio_base
+
+    return precio_final
+
+# R6 - Mostrar el nombre, precio base y precio final de cada producto
+# Entrada: Nombre, precio base y precio final
+# Resultado: Listado del menú con precio base y precio final
+print("=== RESTAURANTE - MENÚ CON PROMOCIÓN ===")
+print(f"Promoción: 15% descuento a '{CATEGORIA_OBJETIVO}' con precio > ${UMBRAL_PRECIO}")
+print("-" * 60)
+
+for producto in menu:
+    nombre = producto[0]
+    precio_base = producto[2]
+    precio_final = calcular_precio_final(producto)
+
+    if precio_final < precio_base:
+        print(f"{nombre} | Base: ${precio_base} | Final: ${precio_final:.0f} | Con descuento")
+    else:
+        print(f"{nombre} | Base: ${precio_base} | Final: ${precio_final:.0f} | Sin descuento")
